@@ -1,0 +1,65 @@
+schema_version: "1.0"
+name: fitosanidad
+version: 1.0.0
+publisher: agromeda
+display_name:
+  es: Fitosanidad
+  en: Plant Health
+description:
+  es: Detección, monitoreo y manejo de plagas y enfermedades. 247 plagas catalogadas con MIP por cultivo.
+  en: Pest and disease detection, monitoring and management. 247-pest catalog with IPM per crop.
+license: Proprietary
+repository_url: https://github.com/Agromeda/extensions-official-fitosanidad
+categories: [plant_health, reporting]
+min_app_version: "2.0.0"
+target_size_kb_max: 4096
+permissions:
+  - read:active_parcel
+  - read:weather
+  - read:milpa_history
+  - write:scouting
+  - write:activity_log
+  - write:notifications
+  - device:camera
+  - ai_edit:invoke
+  - ai_chat:context
+  - storage:local
+pricing:
+  model: freemium
+  tier_required: Free
+contributes:
+  sidebar_entries:
+    - id: fito_main
+      label: { es: Fitosanidad, en: Plant Health }
+      icon: bug_report_outlined
+      route: /fitosanidad
+      order: 50
+  screens:
+    - id: fito_home
+      route: /fitosanidad
+      runtime: declarative
+      entry: ui/home.yaml
+    - id: fito_scout
+      route: /fitosanidad/scout/:parcelId
+      runtime: declarative
+      entry: ui/scout.yaml
+    - id: fito_pest_detail
+      route: /fitosanidad/plaga/:pestId
+      runtime: declarative
+      entry: ui/pest_detail.yaml
+  milpa_topics:
+    - knowledge/mip-base.milpa-pack.yaml
+    - knowledge/umbrales-economicos.milpa-pack.yaml
+  calculators:
+    - id: pest_risk_score_v1
+      runtime: wasm
+      entry: wasm/pest_risk.wasm
+      inputs:
+        - { name: pest_id, type: string }
+        - { name: crop_type, type: string }
+        - { name: incidence_pct, type: number }
+        - { name: severity_0_3, type: number }
+      outputs:
+        - { name: risk_score, type: number }
+        - { name: above_economic_threshold, type: boolean }
+        - { name: recommended_action, type: string }
